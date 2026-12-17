@@ -299,6 +299,11 @@ header{position:sticky;top:0;z-index:40;background:rgba(241,234,227,.84);backdro
 .thumb-ov-acts .btn{height:28px;padding:0 10px;font-size:11.5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(255,255,255,.9)}
 .thumb-ov-acts .btn-danger{background:rgba(254,242,242,.92)}
 .qfile{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border:1px solid var(--bd);padding:7px 11px;border-radius:9px;font-size:12px;margin-top:5px}
+.up-prog{display:none;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--accent-bd)}
+.up-prog.show{display:flex}
+.up-prog-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--accent2)}
+.up-prog-track{width:100%;height:7px;border-radius:99px;background:rgba(255,255,255,.78);overflow:hidden}
+.up-prog-bar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .18s var(--ease)}
 
 
 .link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -515,9 +520,10 @@ header{position:sticky;top:0;z-index:40;background:rgba(241,234,227,.84);backdro
           <div class="fld"><label>소속 시·도 *</label><select id="fRegion"></select></div>
           <div class="fld"><label>카테고리 *</label><select id="fCategory" onchange="toggleSubFld()"></select></div>
         </div>
+        <div class="fld" id="subWrap"><label id="subLbl">세부 분류 *</label><select id="fSubject"></select></div>
         <div class="frow">
-          <div class="fld" id="subWrap"><label id="subLbl">세부 분류 *</label><select id="fSubject"></select></div>
-          <div class="fld"><label>작성자 이름 (이름만 입력 → '선생님' 자동입력)</label><input id="fAuthor" placeholder="예: 홍길동 (이름만 입력)"></div>
+          <div class="fld"><label>학교명 *</label><input id="fSchool" placeholder="예: 경기물류고"></div>
+          <div class="fld"><label>작성자 이름 * ('선생님' 자동표기)</label><input id="fAuthor" placeholder="예: 홍길동"></div>
         </div>
         <div class="fld"><label>자료 제목 *</label><input id="fTitle" placeholder="예: 복식부기 차변·대변 스피드 퀴즈"></div>
         <div class="fld"><label>한 줄 설명</label><input id="fSummary" placeholder="핵심 기능을 간단히 적어주세요."></div>
@@ -552,8 +558,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(241,234,227,.84);backdro
           <iframe id="upPrevFrame" sandbox="allow-scripts allow-forms" style="display:none;width:100%;height:220px;border:1px solid var(--bd);border-radius:11px;margin-top:6px"></iframe>
         </div>
         <div class="fld">
-          <label>첨부파일 (개당 15MB 이하)</label>
-          <div class="dz" id="dropzone" onclick="document.getElementById('filePicker').click()">클릭하거나 파일을 끌어다 놓으세요<input id="filePicker" type="file" multiple style="display:none" onchange="handleFiles(this.files)"></div>
+          <label>첨부파일 (개당 최대 100MB · 대용량 고속 업로드 지원)</label>
+          <div class="dz" id="dropzone" onclick="document.getElementById('filePicker').click()">클릭하거나 파일을 끌어다 놓으세요 (최대 100MB)<input id="filePicker" type="file" multiple style="display:none" onchange="handleFiles(this.files)"></div>
+          <div id="uploadProg" class="up-prog"><div class="up-prog-top"><span id="uploadProgText">업로드 준비 중...</span><span id="uploadProgPct">0%</span></div><div class="up-prog-track"><div id="uploadProgBar" class="up-prog-bar"></div></div></div>
           <div id="existingFiles"></div>
           <div id="queuedFiles"></div>
         </div>
@@ -585,9 +592,10 @@ header{position:sticky;top:0;z-index:40;background:rgba(241,234,227,.84);backdro
           <div class="fld"><label>소속 시·도 *</label><select id="pRegion"></select></div>
         </div>
         <div class="frow">
-          <div class="fld"><label>작성자</label><input id="pAuthor" placeholder="예: 박서준 쌤"></div>
-          <div class="fld" id="pPinWrap"><label id="pPinLbl">수정·삭제 비밀번호 (선택)</label><input id="pPin" type="password" placeholder="미입력 시 관리자만 수정·삭제"></div>
+          <div class="fld"><label>학교명 *</label><input id="pSchool" placeholder="예: 경기물류고"></div>
+          <div class="fld"><label>작성자 이름 * ('선생님' 자동표기)</label><input id="pAuthor" placeholder="예: 홍길동"></div>
         </div>
+        <div class="fld" id="pPinWrap"><label id="pPinLbl">수정·삭제 비밀번호 (선택)</label><input id="pPin" type="password" placeholder="미입력 시 관리자만 수정·삭제"></div>
         <div class="fld"><label>제목 *</label><input id="pTitle" placeholder="제목을 입력해 주세요."></div>
         <div class="fld"><label>내용 *</label><textarea id="pContent" rows="5" placeholder="내용을 입력해 주세요."></textarea></div>
       </div>
@@ -907,7 +915,7 @@ function syncMenuControls() {
 }
 
 function saveLocalCache() {
-  lsSet('biz_boot_v27', JSON.stringify({
+  lsSet('biz_boot_v29', JSON.stringify({
     ok: true, menu: state.menu, hasGeminiKey: state.hasGeminiKey,
     items: state.items, posts: state.posts, events: state.events,
     links: state.links, dbUrl: state.dbUrl, folderUrl: state.folderUrl
@@ -1486,7 +1494,7 @@ function renderPostBody() {
     </div>
     <div class="stack" style="gap:7px">${cmts}</div>
     <div class="cmt-form">
-      <div class="frow"><div class="fld"><select id="cRegion">${rOpt}</select></div><div class="fld"><input id="cAuthor" placeholder="작성자"></div></div>
+      <div class="frow" style="grid-template-columns:1fr 1fr 1fr"><div class="fld"><select id="cRegion">${rOpt}</select></div><div class="fld"><input id="cSchool" placeholder="학교명 (예: OO고)" value="${esc(lsGet('biz_last_school',''))}"></div><div class="fld"><input id="cAuthor" placeholder="이름 (예: 홍길동)" value="${esc(lsGet('biz_last_name',''))}"></div></div>
       <div class="fld"><textarea id="cText" rows="2" placeholder="댓글을 입력하세요."></textarea></div>
       <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary btn-sm" id="cmtBtn" onclick="submitCmt('${p.id}')">댓글 등록</button></div>
     </div>`;
@@ -1498,6 +1506,12 @@ function requestEditItem(id) {
   requestEditAuth('item', id, it.title, it.hasPin, () => { closeDrawer(); openUploadModal(id); });
 }
 
+function splitAuthorParts(raw) {
+  const cleaned = String(raw || '').replace(/\s*(선생님|쌤)\s*$/g, '').trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return { school: parts[0], name: parts.slice(1).join(' ') };
+  return { school: '', name: cleaned };
+}
 function openUploadModal(editId) {
   state.editItemId = editId || ''; state.queuedFiles = []; state.thumbData = ''; state.thumbChanged = false; state.keepFileIds = [];
   const isE = Boolean(editId);
@@ -1511,7 +1525,7 @@ function openUploadModal(editId) {
   if (isE) {
     const it = state.items.find(x => x.id === editId); if (!it) return;
     $('fRegion').value = it.region || '경기도'; $('fCategory').value = it.category || getCats()[0].id; toggleSubFld(it.subject);
-    $('fAuthor').value = String(it.author || '').replace(/\s*(선생님|쌤)\s*$/g, '').trim();
+    const ap = splitAuthorParts(it.author); $('fSchool').value = ap.school; $('fAuthor').value = ap.name;
     $('fTitle').value = it.title || ''; $('fSummary').value = it.summary || '';
     $('fSchoolPhone').value = it.schoolPhone || ''; $('fGuide').value = it.guide || '';
     $('fCode').value = it.code || ''; $('fPin').value = '';
@@ -1529,7 +1543,8 @@ function openUploadModal(editId) {
     $('fCategory').value = defCat;
     toggleSubFld(state.subject !== '전체' ? state.subject : '');
     clearThumb(false);
-    ['fAuthor','fTitle','fSummary','fSchoolPhone','fCode','fGuide','fPin'].forEach(id => $(id).value = '');
+    ['fTitle','fSummary','fSchoolPhone','fCode','fGuide','fPin'].forEach(id => $(id).value = '');
+    $('fSchool').value = lsGet('biz_last_school', ''); $('fAuthor').value = lsGet('biz_last_name', '');
     $('fPinWrap').style.display = 'block'; $('fPinLbl').textContent = '수정·삭제 비밀번호 (선택 · 미입력 시 관리자 전용)';
   }
   $('uploadModal').classList.add('open');
@@ -1545,19 +1560,112 @@ function removeExistFile(fid) {
   if (it) renderExistingFiles(it.files || []);
 }
 
-function submitItem() {
+function setUploadProgress(show, text, pct) {
+  const box = $('uploadProg'); if (!box) return;
+  box.classList.toggle('show', Boolean(show));
+  if (!show) return;
+  const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  if ($('uploadProgText')) $('uploadProgText').textContent = text || '업로드 중...';
+  if ($('uploadProgPct')) $('uploadProgPct').textContent = p + '%';
+  if ($('uploadProgBar')) $('uploadProgBar').style.width = p + '%';
+}
+
+function gasRunPromise(fnName) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fnName].apply(null, args);
+  });
+}
+
+function putChunkXhr(url, chunk, start, end, total, mimeType, onChunkProg) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url, true);
+    xhr.setRequestHeader('Content-Type', mimeType || 'application/octet-stream');
+    xhr.setRequestHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && typeof onChunkProg === 'function') onChunkProg(e.loaded);
+    };
+    xhr.onload = () => {
+      if (xhr.status === 200 || xhr.status === 201) {
+        try { resolve({ done: true, data: JSON.parse(xhr.responseText || '{}') }); }
+        catch (err) { resolve({ done: true, data: {} }); }
+      } else if (xhr.status === 308) {
+        resolve({ done: false });
+      } else {
+        reject(new Error('파일 업로드 오류 (HTTP ' + xhr.status + ')'));
+      }
+    };
+    xhr.onerror = () => reject(new Error('네트워크 오류로 업로드가 중단되었습니다.'));
+    xhr.send(chunk);
+  });
+}
+
+async function uploadOneDirect(qFile, cat, sub, idx, totalFiles) {
+  const f = qFile.file;
+  const mime = f.type || 'application/octet-stream';
+  setUploadProgress(true, `(${idx+1}/${totalFiles}) ${f.name} 준비 중...`, 2);
+  const initRes = await gasRunPromise('initDriveUpload', {
+    name: f.name, size: f.size, mimeType: mime, category: cat, subject: sub, origin: window.location.origin
+  });
+  if (!initRes || !initRes.ok || !initRes.uploadUrl) {
+    throw new Error((initRes && initRes.error) ? initRes.error : '업로드 세션 생성 실패');
+  }
+  const chunkSize = 8 * 1024 * 1024; // 8MB (256KB 배수)
+  let offset = 0, fileId = '';
+  while (offset < f.size) {
+    const end = Math.min(offset + chunkSize, f.size);
+    const slice = f.slice(offset, end);
+    const res = await putChunkXhr(initRes.uploadUrl, slice, offset, end - 1, f.size, mime, loaded => {
+      const pct = ((offset + loaded) / f.size) * 100;
+      setUploadProgress(true, `(${idx+1}/${totalFiles}) ${f.name} 업로드 중 (${fmtSize(offset + loaded)} / ${fmtSize(f.size)})`, pct);
+    });
+    if (res.done && res.data && res.data.id) fileId = res.data.id;
+    offset = end;
+  }
+  if (!fileId) throw new Error(f.name + ' 업로드 완료 ID를 받지 못했습니다.');
+  return { id: fileId, name: f.name, size: f.size, mimeType: mime };
+}
+
+async function submitItem() {
   setModalMode('item', 'manual');
   const isE = Boolean(state.editItemId), region = $('fRegion').value, title = $('fTitle').value.trim();
+  const school = $('fSchool').value.trim(), author = $('fAuthor').value.trim();
   const pin = $('fPin').value.trim(), pw = isE ? (state.isAdmin ? state.adminPw : state.verifiedPw) : pin, code = $('fCode').value.trim();
   if (!region || !title) return alert('소속 시·도와 제목을 입력해 주세요.');
+  if (!school || !author) return alert('학교명과 작성자 이름을 입력해 주세요.');
   if (isE && !pw) return alert('비밀번호 인증이 필요합니다. 수정 버튼을 다시 눌러 주세요.');
   if (!code && !state.queuedFiles.length && !state.keepFileIds.length) return alert('HTML 코드 또는 첨부파일 중 하나 이상 입력해 주세요.');
-  lsSet('biz_last_region', region);
+  lsSet('biz_last_region', region); lsSet('biz_last_school', school); lsSet('biz_last_name', author);
+
   const btn = $('submitItemBtn'); btn.disabled = true; btn.textContent = '저장 중...';
-  const selCatObj = getCats().find(c => c.id === $('fCategory').value); const selSubVal = (selCatObj && selCatObj.subs && selCatObj.subs.length) ? ($('fSubject').value || selCatObj.subs[0]) : '';
-  const payload = { region, category:$('fCategory').value, subject:selSubVal, title, author:$('fAuthor').value.trim(), schoolPhone:$('fSchoolPhone').value.trim(), summary:$('fSummary').value.trim(), code, guide:$('fGuide').value.trim(), deletePin:pin, thumbData:state.thumbData, thumbChanged:state.thumbChanged, keepFileIds:state.keepFileIds, uploadFiles:state.queuedFiles };
+  const catVal = $('fCategory').value;
+  const selCatObj = getCats().find(c => c.id === catVal);
+  const selSubVal = (selCatObj && selCatObj.subs && selCatObj.subs.length) ? ($('fSubject').value || selCatObj.subs[0]) : '';
+
+  const preUploadedFiles = [];
+  try {
+    for (let i = 0; i < state.queuedFiles.length; i++) {
+      const uploaded = await uploadOneDirect(state.queuedFiles[i], catVal, selSubVal, i, state.queuedFiles.length);
+      preUploadedFiles.push(uploaded);
+    }
+    if (state.queuedFiles.length) setUploadProgress(true, '자료 정보 저장 중...', 100);
+  } catch (upErr) {
+    setUploadProgress(false);
+    btn.disabled = false; btn.textContent = isE ? '수정 저장' : '등록하기';
+    return alert(upErr && upErr.message ? upErr.message : '파일 업로드 중 오류가 발생했습니다.');
+  }
+
+  const payload = {
+    region, category:catVal, subject:selSubVal, title, school, author,
+    schoolPhone:$('fSchoolPhone').value.trim(), summary:$('fSummary').value.trim(),
+    code, guide:$('fGuide').value.trim(), deletePin:pin,
+    thumbData:state.thumbData, thumbChanged:state.thumbChanged,
+    keepFileIds:state.keepFileIds, preUploadedFiles:preUploadedFiles, uploadFiles:[]
+  };
 
   const done = res => {
+    setUploadProgress(false);
     btn.disabled = false; btn.textContent = isE ? '수정 저장' : '등록하기';
     if (!res || !res.ok) return alert(res ? res.error : '저장 실패');
     if (isE) { const i = state.items.findIndex(x => x.id === state.editItemId); if (i >= 0) state.items[i] = res.item; }
@@ -1565,7 +1673,7 @@ function submitItem() {
     saveLocalCache(); closeModal('uploadModal'); state.mode = 'archive'; renderSidebar(); renderCurrentView();
     showToast(isE ? '자료가 수정되었습니다' : '자료가 등록되었습니다');
   };
-  const fail = e => { btn.disabled = false; btn.textContent = isE ? '수정 저장' : '등록하기'; alert(e.message); };
+  const fail = e => { setUploadProgress(false); btn.disabled = false; btn.textContent = isE ? '수정 저장' : '등록하기'; alert(e.message); };
   if (isE) google.script.run.withSuccessHandler(done).withFailureHandler(fail).updateItem(state.editItemId, payload, pw);
   else google.script.run.withSuccessHandler(done).withFailureHandler(fail).addItem(payload);
 }
@@ -1607,12 +1715,12 @@ function openPostModal(defBoard, editId, preT, preC) {
 
   if (isE) {
     const p = state.posts.find(x => x.id === editId); if (!p) return;
-    setPostAiBoard(p.board); $('pRegion').value = p.region || '경기도'; $('pAuthor').value = p.author || '';
+    setPostAiBoard(p.board); $('pRegion').value = p.region || '경기도'; const pap = splitAuthorParts(p.author); $('pSchool').value = pap.school; $('pAuthor').value = pap.name;
     $('pTitle').value = p.title || ''; $('pContent').value = p.content || ''; $('pPin').value = '';
     $('pPinWrap').style.display = 'none';
   } else {
     state.verifiedPw = '';
-    setPostAiBoard(defBoard || getBoards()[0].id); $('pTitle').value = preT || ''; $('pContent').value = preC || ''; $('pPin').value = '';
+    setPostAiBoard(defBoard || getBoards()[0].id); $('pSchool').value = lsGet('biz_last_school', ''); $('pAuthor').value = lsGet('biz_last_name', ''); $('pTitle').value = preT || ''; $('pContent').value = preC || ''; $('pPin').value = '';
     $('pPinWrap').style.display = 'block'; $('pPinLbl').textContent = '수정·삭제 비밀번호 (선택 · 미입력 시 관리자 전용)';
   }
   $('postModal').classList.add('open');
@@ -1621,13 +1729,14 @@ function openPostModal(defBoard, editId, preT, preC) {
 function submitPost() {
   setModalMode('post', 'manual');
   const isE = Boolean(state.editPostId), board = $('pBoard').value, region = $('pRegion').value;
+  const school = $('pSchool').value.trim(), author = $('pAuthor').value.trim();
   const title = $('pTitle').value.trim(), content = $('pContent').value.trim(), pin = $('pPin').value.trim();
   const pw = isE ? (state.isAdmin ? state.adminPw : state.verifiedPw) : pin;
-  if (!region || !title || !content) return alert('소속 시·도, 제목, 내용을 입력해 주세요.');
+  if (!region || !school || !author || !title || !content) return alert('소속 시·도, 학교명, 이름, 제목, 내용을 모두 입력해 주세요.');
   if (isE && !pw) return alert('비밀번호 인증이 필요합니다. 수정 버튼을 다시 눌러 주세요.');
-  lsSet('biz_last_region', region);
+  lsSet('biz_last_region', region); lsSet('biz_last_school', school); lsSet('biz_last_name', author);
   const btn = $('submitPostBtn'); btn.disabled = true; btn.textContent = '저장 중...';
-  const payload = { board, region, title, content, author:$('pAuthor').value.trim(), deletePin:pin };
+  const payload = { board, region, title, content, school, author, deletePin:pin };
 
   const done = res => {
     btn.disabled = false; btn.textContent = isE ? '수정 저장' : '등록하기';
@@ -1812,8 +1921,10 @@ function toggleLike(id) {
 }
 function submitCmt(id) {
   const text = $('cText').value.trim(); if (!text) return showToast('댓글을 입력해 주세요');
-  const region = $('cRegion').value, author = $('cAuthor').value.trim();
+  const region = $('cRegion').value, school = $('cSchool').value.trim(), author = $('cAuthor').value.trim();
+  if (!school || !author) return showToast('학교명과 이름을 입력해 주세요');
   if (region) lsSet('biz_last_region', region);
+  lsSet('biz_last_school', school); lsSet('biz_last_name', author);
   const btn = $('cmtBtn'); btn.disabled = true; btn.textContent = '등록 중...';
   google.script.run.withSuccessHandler(r => {
     btn.disabled = false; btn.textContent = '댓글 등록';
@@ -1822,7 +1933,7 @@ function submitCmt(id) {
     if (p) { p.comments = p.comments||[]; p.comments.push(r.comment); saveLocalCache(); openPostDrawer(id); renderBoard(); }
     showToast('댓글이 등록되었습니다');
   }).withFailureHandler(e => { btn.disabled = false; btn.textContent = '댓글 등록'; alert(e && e.message ? e.message : '댓글 등록 중 오류가 발생했습니다.'); })
-    .addComment(id, {author, region, text});
+    .addComment(id, {school, author, region, text});
 }
 function delCmt(pid, cid) {
   if (!state.isAdmin) return;
@@ -2238,11 +2349,10 @@ function setupDropzone() {
 }
 function handleFiles(fl) {
   Array.from(fl||[]).forEach(f => {
-    if (f.size > 15*1024*1024) return alert(f.name + ': 15MB 이하만 가능합니다.');
-    const rd = new FileReader();
-    rd.onload = () => { state.queuedFiles.push({name:f.name,size:f.size,mimeType:f.type||'',base64:String(rd.result).split(',')[1]||''}); renderQFiles(); };
-    rd.readAsDataURL(f);
+    if (f.size > 100*1024*1024) return alert(f.name + ': 100MB 이하만 가능합니다.');
+    state.queuedFiles.push({ file: f, name: f.name, size: f.size, mimeType: f.type || 'application/octet-stream' });
   });
+  renderQFiles();
   $('filePicker').value = '';
 }
 function renderQFiles() {
@@ -2303,7 +2413,7 @@ function initApp() {
   try { renderSidebar(); } catch (e) {}
   let usedLocal = false;
   try {
-    const c = lsGetJson('biz_boot_v27', null);
+    const c = lsGetJson('biz_boot_v29', null);
     if (c && Array.isArray(c.items) && c.items.length) { applyData(c, false); usedLocal = true; }
   } catch (e) {}
   loadAll(false, usedLocal, 0);
